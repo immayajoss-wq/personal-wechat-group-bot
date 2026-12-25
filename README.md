@@ -12,6 +12,7 @@
 | `SKILL.md` | 从 0 搭建全流程 skill：路线取舍、钉版版本、配置、白名单、人格隐私、额度控制、验收与排障 |
 | `references/persona-template.md` | 脱敏人格提示词模板（占位符版，不含任何真实身份信息） |
 | `assets/astrbot_plugin_deemo_web/` | 自写只读联网插件：`web_search` + `web_fetch`，纯标准库，SSRF 公网校验 |
+| `assets/astrbot_plugin_deemo_notes/` | 自写群记事插件：`note_add` + `note_read`，本地文件轻量长期记忆，群聊专用、写入脱敏拦截 |
 | `assets/start-deemo.ps1` | 后台自启脚本模板：端口查重、隐藏窗口、工作目录锁定、日志 |
 
 ## 不包含什么
