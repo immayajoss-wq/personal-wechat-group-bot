@@ -1,0 +1,10 @@
+# Secrets and runtime data must never be committed
+data/
+logs/
+*.token
+astrbot-token*
+api-token*
+.env
+*.key
+__pycache__/
+*.pyc

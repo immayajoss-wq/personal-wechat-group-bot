@@ -1,0 +1,15 @@
+name: astrbot_plugin_deemo_web
+display_name: deemo 只读联网
+short_desc: 给 deemo 两个只读工具：公开网页搜索与公开 URL 抓取，拦截本机/内网地址。
+desc: |
+  自写最小插件，仅用 Python 标准库。
+  web_search：DuckDuckGo/Bing 公开搜索，返回标题、链接、摘要。
+  web_fetch：抓取单个公开 http/https 页面文本。
+  安全边界写死：只允许公网 IP，拒绝 localhost/内网/保留地址，
+  重定向逐跳校验，响应上限 512KB，超时 10 秒，只读 GET 不带凭据。
+version: 0.1.0
+author: xiaochi
+astrbot_version: ">=4.29.3,<5"
+tags:
+  - 联网搜索
+  - 只读工具
