@@ -1,24 +1,66 @@
 # personal-wechat-group-bot
 
-一套在 Windows 上从 0 搭建个人微信群 AI bot 的实测方法存档（2026-12-25 跑通）：
-专用小号进已有个人微信群、仅 @ 回复、白名单私聊、联网搜索、看图、语音转文字、模型兜底、后台开机自启。
+**让 AI 进你的个人微信群** —— 一套在 Windows 上从 0 搭建个人微信群 AI bot 的实测方法存档，2026-12-25 全流程跑通并上线。
 
-完整搭建步骤、配置数值、验收清单和排障速查见 [SKILL.md](SKILL.md)。
+官方渠道只能单聊、进不了群。这个方案用**专用小号**进你已有的个人微信群：群里 @ 它才回复，白名单好友可以私聊，它能联网查实时信息、看图、听语音条，电脑重启后自己爬起来。全部跑在你自己的电脑上，不用服务器，不用付费模型。
+
+> ⚠️ 这是非官方方案，有封号风险，动手前请先读下面的[重要声明](#重要声明)。主号不要挂自动化。
+
+## 它能做什么
+
+| 能力 | 说明 |
+|---|---|
+| 群聊回复 | 只在点名的群里、被 @ 时回复，引用回复；不在白名单的群装死 |
+| 私聊 | 白名单好友可私聊，非白名单不理 |
+| 联网 | 自写只读插件：搜索 + 抓公开页，查天气、新闻等实时信息并注明来源 |
+| 看图 | 群友发图能认内容接梗（图片转述模型配置要点见 SKILL.md） |
+| 听语音 | 语音条转文字后接话（Groq Whisper 免费档） |
+| 群记事 | 自写插件给每个群一份本地记事文件，跨会话记住群友让它记的事，写入自动脱敏拦截 |
+| 模型兜底 | 主模型挂了自动切回退模型；都挂回一句固定降级话，不无限重试烧额度 |
+| 后台自启 | 开机登录后自动拉起，隐藏窗口、带日志，不用留前台终端 |
+| 额度友好 | 上下文轮数上限 + LLM 压缩，免费档 API 也能长期跑 |
+
+人格是可替换的模板：仓库里附一份脱敏的「抽象搞笑」人格稿（公开 AI 身份、短句口语、认真问题先正经答再补梗），改成你自己的风格即可。
+
+## 架构
+
+```mermaid
+flowchart LR
+    A[微信专用小号] <--> B[agent-wechat daemon<br/>127.0.0.1:6174]
+    B <--> C[astrbot-plugin-wechat-native]
+    C <--> D[AstrBot<br/>127.0.0.1:6185]
+    D --> E[主模型 Gemini Flash-Lite]
+    D --> F[回退模型 Groq 千问]
+    D --> G[自写插件<br/>联网 / 群记事]
+```
+
+全部组件只绑本机回环地址，不对外暴露端口。电脑关机 bot 就离线，停机期间的消息不补答、也不进上下文——这是刻意的设计，不是 bug。
+
+## 快速开始
+
+完整步骤、钉版版本号、每个配置项的数值、验收清单和排障速查都在 **[SKILL.md](SKILL.md)**，照着走大约一个下午。大纲：
+
+1. **准备小号**：一个能收短信验证码的微信小号，先在手机上正常登录。
+2. **装 daemon**：下载钉版 agent-wechat 并验哈希，扫码/短信登录小号，建 scoped token（一次给足 `read+send+media`，缺了看图听语音全挂）。
+3. **装 AstrBot**：装微信适配插件，填 daemon 地址和 token 文件路径，**先填白名单再启用**（空名单 = 放行所有人，这是最大的坑）。
+4. **写人格**：从 `references/persona-template.md` 改，提示词里绝不写真名、手机号、邮箱——bot 会当众说出来，别问我们怎么知道的。
+5. **接模型**：主模型 + 回退模型 + 语音转文字，Key 自己粘进面板；上下文轮数上限设 30 控额度。
+6. **装自写插件**：把 `assets/` 下两个插件目录拷进 AstrBot 插件目录，重启加载。
+7. **验收**：按 SKILL.md 的清单逐项测——@ 回复、私聊白名单、看图、语音、联网、身份三问、重启自启。
 
 ## 仓库内容（均为原创）
 
 | 路径 | 内容 |
 |---|---|
-| `SKILL.md` | 从 0 搭建全流程 skill：路线取舍、钉版版本、配置、白名单、人格隐私、额度控制、验收与排障 |
-| `references/persona-template.md` | 脱敏人格提示词模板（占位符版，不含任何真实身份信息） |
-| `assets/astrbot_plugin_deemo_web/` | 自写只读联网插件：`web_search` + `web_fetch`，纯标准库，SSRF 公网校验 |
-| `assets/astrbot_plugin_deemo_notes/` | 自写群记事插件：`note_add` + `note_read`，本地文件轻量长期记忆，群聊专用、写入脱敏拦截 |
-| `assets/start-deemo.ps1` | 后台自启脚本模板：端口查重、隐藏窗口、工作目录锁定、日志 |
+| [`SKILL.md`](SKILL.md) | 从 0 搭建全流程：路线取舍、钉版版本、配置数值、白名单、人格隐私、额度控制、验收与排障 |
+| [`references/persona-template.md`](references/persona-template.md) | 脱敏人格提示词模板（占位符版，不含任何真实身份信息） |
+| [`assets/astrbot_plugin_deemo_web/`](assets/astrbot_plugin_deemo_web/) | 自写只读联网插件：`web_search` + `web_fetch`，纯标准库，SSRF 公网校验，只抓公开页 |
+| [`assets/astrbot_plugin_deemo_notes/`](assets/astrbot_plugin_deemo_notes/) | 自写群记事插件：`note_add` + `note_read`，本地文件轻量长期记忆，群聊专用、写入脱敏拦截 |
+| [`assets/start-deemo.ps1`](assets/start-deemo.ps1) | 后台自启脚本模板：端口查重、隐藏窗口、工作目录锁定、日志 |
 
 ## 不包含什么
 
-本仓库**不打包任何第三方代码或二进制**，也不含任何账号、token、API Key、聊天记录。
-第三方组件请按 SKILL.md 的钉版从上游自行获取，许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
+本仓库**不打包任何第三方代码或二进制**，也不含任何账号、token、API Key、聊天记录。第三方组件请按 SKILL.md 的钉版从上游自行获取，许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
 
 - agent-wechat（MIT）— 非官方协议 daemon
 - astrbot-plugin-wechat-native（MIT）— AstrBot 微信适配插件
@@ -30,9 +72,9 @@
 - 这是非官方方案：agent-wechat 是逆向协议客户端，使用可能违反微信服务条款，**专用小号有被限制或封号的风险**，腾讯改协议也会使方案失效。主号不要挂自动化。
 - 与腾讯/微信、Google、Groq、AstrBot、agent-wechat 等各方**无任何隶属或背书关系**；文中产品名仅用于说明互操作对象。
 - 联网插件的搜索走 DuckDuckGo HTML 与 Bing RSS 公开端点，使用者应自行确认符合对应服务条款并控制频率；抓取只限公开页面，遵守目标站点规则。
-- 群聊内容和图片会发送给所配置的模型服务商处理；进群前应告知群成员这是 AI bot。免费档 API 的数据使用条款请先读再用。
+- 群聊内容和图片会发送给所配置的模型服务商处理；**进群前应告知群成员这是 AI bot**。免费档 API 的数据使用条款请先读再用。
 - 本存档按「现状」提供，不保证持续可用；照做前先读 SKILL.md 的风险与红线章节。
 
 ## 许可证
 
-AGPL-3.0，见 [LICENSE](LICENSE)。
+[AGPL-3.0](LICENSE)
