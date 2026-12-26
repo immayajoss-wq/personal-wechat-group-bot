@@ -15,12 +15,14 @@
 | 联网 | 自写只读插件：搜索 + 抓公开页，查天气、新闻等实时信息并注明来源 |
 | 看图 | 群友发图能认内容接梗（图片转述模型配置要点见 SKILL.md） |
 | 听语音 | 语音条转文字后接话（Groq Whisper 免费档） |
-| 群记事 | 自写插件给每个群一份本地记事文件，跨会话记住群友让它记的事，写入自动脱敏拦截 |
+| 群记事 | 自写插件给每个群一份本地记事文件，跨会话记住群友让它记的事，写入自动脱敏拦截，可按关键词删除/全部清空 |
 | 模型兜底 | 主模型挂了自动切回退模型；都挂回一句固定降级话，不无限重试烧额度 |
 | 后台自启 | 开机登录后自动拉起，隐藏窗口、带日志，不用留前台终端 |
 | 额度友好 | 上下文轮数上限 + LLM 压缩，免费档 API 也能长期跑 |
 | 反提示注入 | 第三方 prompt_guard 插件 sanitize 清洗策略：注入片段被清掉、本条照常过（block 会误拦引用注入句的消息），人格与语言锚定 |
 | 表情包 | 第三方 meme_manager：回复按概率随机带表情包，群里发过的表情自动收集、人工审核后入包（微信账号收藏表情协议通道拿不到） |
+| 定时任务 | AstrBot 主动型能力/未来任务：群里一句话建每日播报/提醒，面板可查下次执行（须在线，停机不补发） |
+| 图片安全 | 人格规则禁止识别/解码二维码条形码，不打开其链接指令，防扫码搞破坏 |
 | 自写技能 | 群聊总结、梗解释与接梗、天气播报、链接省流点评四个 AstrBot Skills，勾进人格能力 |
 
 人格是可替换的模板：仓库里附一份脱敏的「抽象搞笑」人格稿（公开 AI 身份、短句口语、认真问题先正经答再补梗），改成你自己的风格即可。
@@ -58,7 +60,7 @@ flowchart LR
 | [`SKILL.md`](SKILL.md) | 从 0 搭建全流程：路线取舍、钉版版本、配置数值、白名单、人格隐私、额度控制、验收与排障 |
 | [`references/persona-template.md`](references/persona-template.md) | 脱敏人格提示词模板（占位符版，不含任何真实身份信息） |
 | [`assets/astrbot_plugin_deemo_web/`](assets/astrbot_plugin_deemo_web/) | 自写只读联网插件：`web_search` + `web_fetch`，纯标准库，SSRF 公网校验，只抓公开页 |
-| [`assets/astrbot_plugin_deemo_notes/`](assets/astrbot_plugin_deemo_notes/) | 自写群记事插件：`note_add` + `note_read`，本地文件轻量长期记忆，群聊专用、写入脱敏拦截 |
+| [`assets/astrbot_plugin_deemo_notes/`](assets/astrbot_plugin_deemo_notes/) | 自写群记事插件：`note_add` + `note_read` + `note_delete`，本地文件轻量长期记忆，群聊专用、写入脱敏拦截 |
 | [`assets/start-deemo.ps1`](assets/start-deemo.ps1) | 后台自启脚本模板：端口查重、隐藏窗口、工作目录锁定、日志 |
 
 ## 不包含什么

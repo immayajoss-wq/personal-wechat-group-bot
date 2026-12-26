@@ -1,5 +1,5 @@
 name: astrbot_plugin_deemo_notes
 display_name: deemo 群记事
 desc: 本地小文件轻量长期记忆：群聊专用、按群哈希分文件、写入脱敏拦截、只回最近摘要。
-version: 0.1.0
+version: 0.2.0
 author: deemo
